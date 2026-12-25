@@ -1,0 +1,1 @@
+{"mcpServers":{"album":{"command":"node","cwd":".","args":["./src/mcp.mjs","codex"]}}}

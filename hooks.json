@@ -1,0 +1,6 @@
+{
+  "remember-conversation":{
+    "SessionStart":[{"type":"command","command":"node ./src/remember.mjs antigravity"}],
+    "PreInvocation":[{"type":"command","command":"node ./src/remember.mjs antigravity"}]
+  }
+}

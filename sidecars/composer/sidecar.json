@@ -1,0 +1,7 @@
+{
+  "display_name": "Vibe Album 输入栏按钮",
+  "description": "在已开启本机调试的 Antigravity 输入栏显示对话相册。",
+  "command": "node",
+  "args": ["../../src/antigravity-composer.mjs"],
+  "restart_policy": "on-failure"
+}

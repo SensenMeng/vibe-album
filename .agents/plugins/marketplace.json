@@ -1,0 +1,8 @@
+{
+  "name": "vibe-album-local",
+  "interface": {"displayName": "Vibe Album Local"},
+  "plugins": [
+    {"name":"vibe-album","source":{"source":"local","path":"./"},
+      "policy":{"installation":"AVAILABLE","authentication":"ON_INSTALL"},"category":"Productivity"}
+  ]
+}

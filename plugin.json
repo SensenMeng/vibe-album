@@ -1,0 +1,5 @@
+{
+  "name":"vibe-album","displayName":"Vibe Album","version":"0.1.4",
+  "description":"Browse all images associated with a local conversation.",
+  "suggestedPrompts":["打开当前对话相册"]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "vibe-album-dsh",
+  "version": "0.1.4",
+  "type": "module",
+  "private": true,
+  "exports": {
+    ".": "./host.mjs",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": ["@deepseek-ai/dsh-client-ui-conversation"],
+      "platform": "web"
+    }
+  }
+}

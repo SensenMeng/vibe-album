@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibe Album · 对话相册</title>
+<style>/* ALBUM_STYLE */</style>
+</head>
+<body>
+<header class="top">
+  <div class="wordmark"><span class="mark" aria-hidden="true">▧</span> Vibe Album</div>
+  <div class="actions"><button id="follow" aria-pressed="true" title="跟随最近有活动的对话">跟随活动</button><button id="refresh" title="重新读取记录">↻ 刷新</button></div>
+</header>
+<main>
+  <div class="chooser">
+    <label for="thread">对话</label>
+    <select id="thread"><option value="">选择一条对话</option></select>
+  </div>
+  <div class="headline">
+    <div><p id="provider" class="eyebrow">对话相册</p><h1 id="title">选一条对话</h1></div>
+    <span id="count" class="count"></span>
+  </div>
+  <div class="toolbar">
+    <div id="filters" class="filters" aria-label="图片来源"></div>
+    <div class="actions"><button id="duplicates" aria-pressed="false">合并重复引用</button><button id="sort" aria-pressed="false">最新优先</button></div>
+  </div>
+  <p id="status" role="status" class="status"></p>
+  <button id="showAll" hidden>查看全部</button>
+  <div id="groups"></div>
+  <button id="newImages" class="new-images" hidden>查看新图片</button>
+</main>
+<dialog id="viewer" aria-label="查看图片">
+  <header class="viewer-top">
+    <div class="viewer-navigation"><button id="close" aria-label="关闭预览" autofocus>✕</button><span id="position"></span><button id="threadLink" hidden></button></div>
+    <div class="actions"><button id="zoom" aria-pressed="false">实际大小</button><button id="copy">复制</button><button id="save">保存</button><button id="viewerDetails" aria-expanded="false" aria-controls="viewerInspector">详情</button></div>
+    <p id="notice" role="status"></p>
+  </header>
+  <div class="viewer-layout">
+    <div class="stage">
+      <button id="prev" class="arrow prev" aria-label="上一张">‹</button>
+      <div id="canvas" class="canvas"><img id="original" alt=""><p id="imageError" role="status"></p></div>
+      <button id="next" class="arrow next" aria-label="下一张">›</button>
+    </div>
+    <aside class="inspector" id="viewerInspector" aria-label="图片详情">
+      <h2 id="name"></h2><p id="type"></p><p id="source"></p>
+      <button id="file">在访达中显示</button>
+      <hr>
+      <button id="origin">在 SWPF 实验归档中查找</button>
+      <div id="origins" aria-live="polite"></div>
+    </aside>
+  </div>
+</dialog>
+<script>/* ALBUM_SCRIPT */</script>
+</body>
+</html>

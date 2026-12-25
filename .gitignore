@@ -1,0 +1,4 @@
+config.local.json
+node_modules/
+native/Vibe Album.app/
+.DS_Store

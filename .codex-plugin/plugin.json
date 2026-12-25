@@ -1,0 +1,5 @@
+{
+  "name":"vibe-album","version":"0.1.4","description":"Browse the images from a local conversation.",
+  "skills":"./skills/","mcpServers":"./.mcp.json","hooks":"./hooks/codex.json",
+  "interface":{"displayName":"Vibe Album","shortDescription":"Browse images from a local conversation."}
+}
