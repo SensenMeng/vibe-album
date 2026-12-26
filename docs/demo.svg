@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="960" height="460" viewBox="0 0 960 460" font-family="system-ui, sans-serif" fill="#223932" font-size="18">
+<title>从对话相册找到紫色日落，预览后跳回生成它的那轮对话</title>
+<defs>
+  <g id="land">
+    <rect width="300" height="190" fill="currentColor"/>
+    <circle cx="198" cy="53" r="27" fill="#fff5cc"/>
+    <path d="M0 116 Q50 77 103 100 T220 83 Q255 59 300 84 V190 H0" fill="#302959" opacity=".35"/>
+    <path d="M0 98 Q46 150 130 111 T300 126 V190 H0" fill="#352854" opacity=".55"/>
+    <path d="M0 152 Q60 104 128 152 T246 148 Q270 133 300 145 V190 H0" fill="#272647"/>
+  </g>
+  <use id="sunset" xlink:href="#land" color="#ffad91"/>
+  <g id="pointer" fill="#192c25" stroke="white" stroke-width="2"><path d="M0 0 6 30 12 21 20 34 25 31 17 18 29 17Z"/></g>
+</defs>
+<style>
+.scene {animation:show 12s infinite}
+.preview {animation-name:preview}
+.chat {animation-name:chat}
+@keyframes show {0%,30%,100%{opacity:1}33%,97%{opacity:0}}
+@keyframes preview {0%,30%,64%,100%{opacity:0}33%,61%{opacity:1}}
+@keyframes chat {0%,61%,97%,100%{opacity:0}64%,97%{opacity:1}}
+.cursor {animation:move 12s infinite}
+@keyframes move {0%,9%{transform:translate(535px,354px)}26%,31%{transform:translate(781px,177px)}52%,61%{transform:translate(553px,60px)}64%,97%{opacity:0}61%{opacity:1}100%{opacity:1;transform:translate(535px,354px)}}
+@media (prefers-reduced-motion:reduce){.scene,.cursor{animation:none}.grid{opacity:1}.cursor{display:none}}
+</style>
+<rect width="960" height="460" rx="22" fill="#113b32"/>
+<g fill="#fffdf5">
+  <text x="38" y="67" font-size="18" letter-spacing="3" fill="#a5e3c3">VIBE ALBUM</text>
+  <g font-size="34" font-weight="700"><text x="38" y="150">那张紫色的日落，</text><text x="38" y="198">当时怎么画的？</text></g>
+  <text x="38" y="282">01　从相册找到图片</text>
+  <text x="38" y="335">02　打开预览，确认细节</text>
+  <text x="38" y="388">03　跳回原消息，看提示词</text>
+</g>
+<rect x="371" y="22" width="566" height="416" rx="15" fill="#fffef9"/>
+<g class="scene grid" opacity="1">
+  <rect x="20" y="257" width="4" height="32" fill="#9efabb"/>
+  <text x="396" y="65" font-size="24" font-weight="700">对话相册</text>
+  <text x="594" y="64" fill="#527063">全部　 上传　 AI 生成　 工具　 引用</text>
+  <use xlink:href="#land" transform="translate(396 90) scale(.83)" color="#8fcbd1"/>
+  <use xlink:href="#sunset" transform="translate(663 90) scale(.83)"/>
+  <use xlink:href="#land" transform="translate(396 262) scale(.83)" color="#b1a2de"/>
+  <use xlink:href="#land" transform="translate(663 262) scale(.83)" color="#e9cf83"/>
+</g>
+<g class="scene preview" opacity="0">
+  <rect x="20" y="310" width="4" height="32" fill="#9efabb"/>
+  <rect x="483" y="38" width="152" height="40" rx="9" fill="#dcebdc"/>
+  <text x="395" y="65">×　2 / 4</text><text x="505" y="65" fill="#17653c">跳到对话原处</text>
+  <text x="675" y="65">实际大小　 复制　 保存　 详情</text>
+  <use xlink:href="#sunset" transform="translate(396 94) scale(1.72)"/>
+</g>
+<g class="scene chat" opacity="0">
+  <rect x="20" y="363" width="4" height="32" fill="#9efabb"/>
+  <text x="400" y="65" font-weight="700">山间明信片</text>
+  <rect x="471" y="88" width="440" height="84" rx="14" fill="#edf0eb"/>
+  <text x="492" y="120">把远山改成淡紫色，近处用深紫色剪影。</text>
+  <text x="492" y="149">太阳放在右上角，保留一点暖橙色。</text>
+  <use xlink:href="#sunset" transform="translate(400 192) scale(1.18)"/>
+</g>
+<use class="cursor" xlink:href="#pointer"/>
+</svg>

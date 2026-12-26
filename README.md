@@ -2,9 +2,28 @@
 
 An in-chat image gallery for Codex and Antigravity. Browse conversation images and jump back to their source messages.
 
-在输入栏点一下「对话相册」，就能浏览当前对话里的上传图、AI 生成图、工具输出和回复中的图片引用。打开预览可放大、复制、保存，或点「跳到对话原处」定位产生图片的消息。图库按日期分组，支持筛选来源与合并重复引用。
+**从一张图，找回当时的提示词。** 打开「对话相册」，点开想找的图，再点「跳到对话原处」，就能回到图片所在的那轮对话。
+
+![操作示意：在四张山景中选中橙紫色日落，预览后跳回描述远山配色的消息](docs/demo.svg)
+
+*12 秒循环示意，使用虚构对话。精确跳转依赖宿主，下面是实际界面。*
+
+[快速开始](#快速开始) · [架构图](#架构图) · [目录结构](#目录结构) · [实现与数据边界](docs/architecture.md)
 
 ## 实机预览
+
+**找图**　相册按日期排列。只想看模型画的版本，点「AI 生成」。同一张图在回复里出现了好几次，打开「合并重复引用」就能少翻几屏。
+
+![Codex 浅色模式下的对话相册，展示四张示例明信片](docs/screenshots/codex-light.png)
+
+**看图和回溯**　点开缩略图可以查看实际大小、复制或保存。要找当时的修改要求，点预览左上方的「跳到对话原处」。Antigravity 合并显示多个步骤时，会跳到包含图片的轮次。
+
+| Codex · 浅色预览 | Antigravity · 深色预览 |
+| --- | --- |
+| ![Codex 预览顶栏的跳转、复制和保存按钮](docs/screenshots/codex-preview-light.png) | ![Antigravity 窄窗预览与详情入口](docs/screenshots/antigravity-preview-dark.png) |
+
+<details>
+<summary>展开查看两款客户端的浅色和深色图库</summary>
 
 截图在 Codex 和 Antigravity 的实际窗口中渲染，使用为文档制作的示例对话和风景明信片。
 
@@ -26,7 +45,7 @@ An in-chat image gallery for Codex and Antigravity. Browse conversation images a
   </tbody>
 </table>
 
-窄窗优先显示原图，「跳到对话原处」在预览顶栏，文件信息和查找入口可以从「详情」展开。[Codex 浅色预览](docs/screenshots/codex-preview-light.png) · [Antigravity 深色预览](docs/screenshots/antigravity-preview-dark.png)
+</details>
 
 ## 快速开始
 
@@ -85,6 +104,52 @@ npm start
 ```
 
 相册只读取本机可访问的宿主记录。尚未同步到本机的记录无法列出，远程引用请回到原对话查看。图片和会话信息经本机回环接口传给相册，缩略图缓存在运行进程中。[实现与数据边界](docs/architecture.md)
+
+## 架构图
+
+以输入栏打开相册为例，加载图库时，界面通过宿主提供的请求接口获取图片列表，再按需读取缩略图。点击「跳到对话原处」时，界面把图片的来源位置交给宿主，宿主负责加载并定位那条消息。
+
+```mermaid
+flowchart TB
+  C["Codex 输入栏 · Shadow DOM"] --> G
+  A["Antigravity 输入栏 · iframe"] --> G
+  M["MCP Apps · 私有工具"] --> G
+  W["浏览器 / macOS 窗口 · 本机回环"] --> G
+  G["共享相册界面 · mountGallery"] -->|请求列表或图片| H["host.mjs · dispatch"]
+  H --> B["Album · 会话与图片令牌"]
+  B --> R["读取器注册表"]
+  R --> D["Codex / Antigravity / DSH 本机记录"]
+  B --> I["media.mjs · 原图与缩略图"]
+  B --> S["swpf.mjs · 可选归档查询"]
+  G -.->|跳到对话原处| N["宿主导航 · 按图片来源定位消息"]
+```
+
+## 目录结构
+
+下面列出主要入口和实现文件。修改图库布局从 [gallery.html](src/gallery.html) 开始，接入新客户端可对照 [DSH 示例](dsh-plugin/) 和 [适配器接口](docs/architecture.md#接入客户端)。
+
+```text
+vibe-album/
+├── .agents/plugins/             Codex 本地市场
+├── .codex-plugin/、.mcp.json    Codex 插件与 MCP 配置
+├── plugin.json、mcp_config.json Antigravity 插件与 MCP 配置
+├── hooks/、hooks.json           跟随最近活动的对话
+├── skills/album/                对话中打开相册的技能
+├── sidecars/composer/           Antigravity 输入栏入口
+├── src/
+│   ├── gallery.html、gallery.css、gallery.js   共享图库与预览
+│   ├── codex-composer.mjs、antigravity-composer.mjs  输入栏挂载
+│   ├── desktop.mjs、mcp.mjs     独立窗口与 MCP 服务
+│   ├── transports/              页面与宿主之间的通信
+│   ├── host.mjs、album.mjs      操作分派、会话与图片访问
+│   ├── runtime.mjs、adapters/   注册并接入各客户端
+│   ├── readers.mjs、image-entries.mjs  读取记录、提取图片
+│   └── media.mjs、swpf.mjs、macos.mjs  图像处理、归档与系统操作
+├── native/                      macOS 窗口、自启动与共享运行时安装
+├── dsh-plugin/                  DSH Web 接入示例
+├── tests/album.test.mjs         自动化测试
+└── docs/                        架构说明、演示与实机截图
+```
 
 ## 可选集成
 

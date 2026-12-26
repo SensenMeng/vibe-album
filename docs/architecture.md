@@ -2,13 +2,7 @@
 
 Codex、Antigravity、独立窗口和 MCP Apps 使用同一套相册页面和后端服务。
 
-```text
-挂载与传输 → mountGallery（HTML、CSS、JS）
-     │
-     └──→ 操作分派 → Album → 读取器注册表
-                         ├→ 图片与缩略图
-                         └→ SWPF 查询
-```
+[查看架构图](../README.md#架构图) · [查看目录结构](../README.md#目录结构)
 
 | 位置 | 职责 | 验证 |
 |---|---|---|
