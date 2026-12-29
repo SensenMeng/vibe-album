@@ -27,7 +27,7 @@ const opens = registry.ids().filter(id => registry.get(id).openConversation)
 const html = await documentFor({
   provider:embedOrigin || !selection ? values.provider : undefined,
   initialProvider:values.provider, id:selection?.id, clients:registry.labels(),
-  ...(embedOrigin ? {follow:false} : {})
+  ...(embedOrigin ? {follow:false,embedded:true} : {})
 },`
   const request = (${createLoopbackRequest.toString()})()
   const fallback = (${conversationNavigation.toString()})(request,${JSON.stringify(opens)})

@@ -20,12 +20,11 @@ const binding = 'vibeCodexAlbumHost'
 
 export async function composerSource(verify = false, registry) {
   const {markup,css,script} = await galleryAssets()
-  const theme = css.replaceAll(':root',':host').replace(/\bbody\{/g,':host{')
   const label = (registry ?? await loadRegistry()).get('codex').label
   return `if (window === window.top && location.origin === 'app://-') {
     ${script}
     (${installCodexComposer.toString()})({
-      mountGallery, markup:${JSON.stringify(markup)}, css:${JSON.stringify(theme)},
+      mountGallery, markup:${JSON.stringify(markup)}, css:${JSON.stringify(css)},
       contextFor:${codexComposerContext.toString()}, decodeImage:${decodeImage.toString()},
       conversationNavigation:${conversationNavigation.toString()}, label:${JSON.stringify(label)}, verify:${verify}
     })

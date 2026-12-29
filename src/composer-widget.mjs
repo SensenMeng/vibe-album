@@ -53,25 +53,31 @@ export function mountComposer() {
     opener.setAttribute('aria-expanded','true')
     panel = create('section',[
       'position:fixed;right:16px;width:min(840px,calc(100vw - 32px));z-index:1000;',
-      'display:flex;flex-direction:column;overflow:hidden;border-radius:15px;',
-      'color:light-dark(#26342e,#e5eee8);background:light-dark(#fbfcf9,#232b26);',
-      'border:1px solid light-dark(#d3ded5,#465349);box-shadow:0 10px 40px #19251f55;',
+      'display:flex;flex-direction:column;overflow:hidden;border-radius:26px;',
+      'color:light-dark(#192337,#fafaff);background:light-dark(#f5f9ff99,#101728ad);',
+      'border:1px solid #ffffff70;box-shadow:0 18px 54px #131b4240,inset 0 1px 2px #ffffff80;',
       'color-scheme:light dark;font:13px system-ui'
     ].join(''))
+    if (matchMedia('(prefers-reduced-transparency: reduce)').matches || !CSS.supports('backdrop-filter','blur(1px)')) {
+      panel.style.background = 'light-dark(#f5f9ff,#161e30)'
+    } else {
+      panel.style.backdropFilter = 'blur(22px) saturate(145%)'
+    }
     panel.dataset.vibeAlbum = 'panel'
     panel.setAttribute('role','dialog')
     panel.setAttribute('aria-label','对话相册')
     const header = create('header','display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid #65746a40')
     const caption = create('strong','flex:1','对话相册')
     header.append(caption)
-    openButton = create('button','padding:2px 6px;color:inherit;font:inherit;cursor:pointer','独立窗口')
+    const headerButton = 'padding:5px 12px;color:inherit;font:inherit;cursor:pointer;border-radius:22px;border:1px solid #ffffff60;background:#ffffff22;box-shadow:inset 0 1px #ffffff55'
+    openButton = create('button',headerButton,'独立窗口')
     openButton.type = 'button'
     openButton.onclick = event => {
       if (!event.isTrusted) return
       send('undock')
       close(false,true)
     }
-    const closeButton = create('button','padding:2px 6px;color:inherit;font:inherit;cursor:pointer','关闭')
+    const closeButton = create('button',headerButton,'关闭')
     closeButton.type = 'button'
     closeButton.onclick = () => close(true,true)
     header.append(openButton,closeButton)

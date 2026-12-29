@@ -9,7 +9,9 @@
 <body>
 <header class="top">
   <div class="wordmark"><span class="mark" aria-hidden="true">▧</span> Vibe Album</div>
-  <div class="actions"><button id="follow" aria-pressed="true" title="跟随最近有活动的对话">跟随活动</button><button id="refresh" title="重新读取记录">↻ 刷新</button></div>
+  <div class="actions">
+    <label class="clarity">通透度 <input id="clarity" type="range" min="15" max="85" value="54"></label>
+    <button id="follow" aria-pressed="true" title="跟随最近有活动的对话">跟随活动</button><button id="refresh" title="重新读取记录">↻ 刷新</button></div>
 </header>
 <main>
   <div class="chooser">
@@ -22,7 +24,9 @@
   </div>
   <div class="toolbar">
     <div id="filters" class="filters" aria-label="图片来源"></div>
-    <div class="actions"><button id="duplicates" aria-pressed="false">合并重复引用</button><button id="sort" aria-pressed="false">最新优先</button></div>
+    <div class="actions">
+      <input id="density" type="range" min="108" max="275" value="150" aria-label="缩略图大小" title="缩略图大小">
+      <button id="duplicates" aria-pressed="false">合并重复引用</button><button id="sort" aria-pressed="false">最新优先</button></div>
   </div>
   <p id="status" role="status" class="status"></p>
   <button id="showAll" hidden>查看全部</button>

@@ -18,7 +18,7 @@ final class AlbumWindow: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
                           backing: .buffered, defer: false)
         window.title = "Vibe Album"
         window.minSize = NSSize(width: 360, height: 420)
-        window.contentView = webView
+        installWindowMaterial()
         window.center()
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
@@ -27,6 +27,41 @@ final class AlbumWindow: NSObject, NSApplicationDelegate, WKNavigationDelegate, 
         } else {
             startServer()
         }
+    }
+
+    private func installWindowMaterial() {
+        // WebKit on macOS has no public equivalent of the iOS isOpaque flag.
+        // Keep the ordinary web background when the WebKit setter is absent.
+        guard webView.responds(to: NSSelectorFromString("_setDrawsBackground:")) else {
+            window.contentView = webView
+            return
+        }
+        webView.setValue(false, forKey: "drawsBackground")
+        if #available(macOS 12, *) { webView.underPageBackgroundColor = .clear }
+        webView.configuration.userContentController.addUserScript(WKUserScript(
+            source: "document.documentElement.classList.add('native')",
+            injectionTime: .atDocumentEnd, forMainFrameOnly: true))
+
+        window.isOpaque = false
+        window.backgroundColor = .clear
+        window.titlebarAppearsTransparent = true
+        let material = NSVisualEffectView(frame: window.contentView!.bounds)
+        material.material = .underWindowBackground
+        material.blendingMode = .behindWindow
+        window.contentView = material
+        webView.frame = material.bounds
+        webView.autoresizingMask = [.width, .height]
+        #if compiler(>=6.2)
+        if #available(macOS 26, *) {
+            let glass = NSGlassEffectView(frame: material.bounds)
+            glass.autoresizingMask = [.width, .height]
+            glass.cornerRadius = 24
+            glass.contentView = webView
+            material.addSubview(glass)
+            return
+        }
+        #endif
+        material.addSubview(webView)
     }
 
     private func load(_ url: URL) {

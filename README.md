@@ -4,46 +4,49 @@ An in-chat image gallery for Codex and Antigravity. Browse conversation images a
 
 **从一张图，找回当时的提示词。** 打开「对话相册」，点开想找的图，再点「跳到对话原处」，就能回到图片所在的那轮对话。
 
-![操作示意：在四张山景中选中橙紫色日落，预览后跳回描述远山配色的消息](docs/demo.svg)
-
-*12 秒循环示意，使用虚构对话。精确跳转依赖宿主，下面是实际界面。*
-
 [快速开始](#快速开始) · [架构图](#架构图) · [目录结构](#目录结构) · [实现与数据边界](docs/architecture.md)
 
-## 实机预览
+## 相册预览
 
-**找图**　相册按日期排列。只想看模型画的版本，点「AI 生成」。同一张图在回复里出现了好几次，打开「合并重复引用」就能少翻几屏。
+**找图**　拖动顶部滑杆调节玻璃通透度，用图片来源旁的滑杆调整缩略图大小。相册按日期排列。只想看模型画的版本，点「AI 生成」。同一张图在回复里出现了好几次，打开「合并重复引用」就能少翻几屏。
 
-![Codex 浅色模式下的对话相册，展示四张示例明信片](docs/screenshots/codex-light.png)
+![Codex 浅色模式下的对话相册，展示八张示例明信片](docs/screenshots/codex-light.png)
 
 **看图和回溯**　点开缩略图可以查看实际大小、复制或保存。要找当时的修改要求，点预览左上方的「跳到对话原处」。Antigravity 合并显示多个步骤时，会跳到包含图片的轮次。
 
-| Codex · 浅色预览 | Antigravity · 深色预览 |
+| Codex 示例 · 宽窗浅色预览 | Antigravity 示例 · 窄窗深色预览 |
 | --- | --- |
 | ![Codex 预览顶栏的跳转、复制和保存按钮](docs/screenshots/codex-preview-light.png) | ![Antigravity 窄窗预览与详情入口](docs/screenshots/antigravity-preview-dark.png) |
 
-<details>
-<summary>展开查看两款客户端的浅色和深色图库</summary>
+*截图由浏览器加载正式图库页面生成，使用虚构对话和风景明信片。客户端背景、原生窗口材质和跳转入口会随运行环境变化。*
 
-截图在 Codex 和 Antigravity 的实际窗口中渲染，使用为文档制作的示例对话和风景明信片。
+<details>
+<summary>展开对比浅色和深色图库</summary>
 
 <table>
   <thead>
-    <tr><th>客户端</th><th>浅色</th><th>深色</th></tr>
+    <tr><th>示例</th><th>浅色</th><th>深色</th></tr>
   </thead>
   <tbody>
     <tr>
       <th>Codex</th>
-      <td><img src="docs/screenshots/codex-light.png" alt="Codex 浅色相册中的四张示例明信片" width="400"></td>
-      <td><img src="docs/screenshots/codex-dark.png" alt="Codex 深色相册中的四张示例明信片" width="400"></td>
+      <td><img src="docs/screenshots/codex-light.png" alt="Codex 浅色相册中的示例明信片" width="400"></td>
+      <td><img src="docs/screenshots/codex-dark.png" alt="Codex 深色相册中的示例明信片" width="400"></td>
     </tr>
     <tr>
       <th>Antigravity</th>
-      <td><img src="docs/screenshots/antigravity-light.png" alt="Antigravity 浅色相册中的四张示例明信片" width="400"></td>
-      <td><img src="docs/screenshots/antigravity-dark.png" alt="Antigravity 深色相册中的四张示例明信片" width="400"></td>
+      <td><img src="docs/screenshots/antigravity-light.png" alt="Antigravity 浅色相册中的示例明信片" width="400"></td>
+      <td><img src="docs/screenshots/antigravity-dark.png" alt="Antigravity 深色相册中的示例明信片" width="400"></td>
     </tr>
   </tbody>
 </table>
+
+</details>
+
+<details>
+<summary>查看从图片跳回对话的 12 秒操作示意</summary>
+
+![操作示意：在四张山景中选中橙紫色日落，预览后跳回描述远山配色的消息](docs/demo.svg)
 
 </details>
 
@@ -102,6 +105,10 @@ npm start -- --browser
 sh native/build.sh
 npm start
 ```
+
+宽窗口会将对话列表展开为侧栏。顶部滑杆调节玻璃通透度，图片来源旁的滑杆调节缩略图大小。两项设置仅在当前页面有效。开启系统「降低透明度」时，相册使用实色背景。
+
+用 macOS 26 或更新的 SDK 和 Swift 6.2 及以上版本构建后，macOS 26 及以上的独立窗口会使用原生玻璃，旧系统使用磨砂材质。透明网页依赖 WebKit 的非公开背景开关。如果系统未提供这个开关，窗口会保留网页背景。
 
 相册只读取本机可访问的宿主记录。尚未同步到本机的记录无法列出，远程引用请回到原对话查看。图片和会话信息经本机回环接口传给相册，缩略图缓存在运行进程中。[实现与数据边界](docs/architecture.md)
 

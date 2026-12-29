@@ -28,7 +28,11 @@ export function installCodexComposer({
   const doc = new DOMParser().parseFromString(markup,'text/html')
   const theme = new CSSStyleSheet()
   theme.replaceSync(css + `
-    :host{display:block;height:100%;overflow:auto;overscroll-behavior:contain;background:var(--bg);color:var(--fg)}
+    :host{display:block;height:100%;overflow:auto;overscroll-behavior:contain;color:var(--fg)}
+    @media(prefers-reduced-transparency:no-preference){
+      :host{backdrop-filter:blur(24px) saturate(145%)}
+    }
+    @supports not (backdrop-filter:blur(1px)){:host{background:var(--panel)}}
     #follow{display:none}
     main{padding:16px 18px 22px}.headline{margin:0 0 14px}
     .headline h1{font-size:24px}.top{position:sticky;top:0;z-index:1;padding:8px 12px}
@@ -165,8 +169,8 @@ export function installCodexComposer({
     album.setAttribute('aria-label','对话相册')
     Object.assign(album.style,{
       position:'fixed',right:'16px',width:'min(780px,calc(100vw - 32px))',
-      zIndex:'1000',borderRadius:'14px',
-      border:'1px solid #8f9a9180',boxShadow:'0 10px 42px #18211a55'
+      zIndex:'1000',borderRadius:'26px',
+      border:'1px solid var(--edge)',boxShadow:'var(--frame-shadow)'
     })
     const shadow = album.attachShadow({mode:'closed'})
     shadow.adoptedStyleSheets = [theme]

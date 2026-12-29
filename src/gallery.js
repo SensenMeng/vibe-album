@@ -7,6 +7,24 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
     merge:false, rows:[], visible:[], revision:null, version:0, selectionVersion:0, viewer:0,
     status:'选择一条本地对话来查看图片。', issues:'', newImages:new Set(), changedThumbs:new Set() }
   const viewers = $('viewer')
+  const surface = galleryRoot.host ?? document.body
+  if (config.embedded) surface.classList.add('embedded')
+  const wide = !scrollContainer && !config.embedded && window === window.top
+    ? matchMedia('(min-width: 940px) and (min-height: 500px)') : null
+  function layoutPicker() {
+    surface.classList.toggle('wide',wide.matches)
+    $('thread').size = wide.matches ? 12 : 1
+  }
+  $('clarity').oninput = event => surface.style.setProperty('--opacity',1 - event.target.value / 100)
+  $('density').oninput = event => {
+    const anchor = topTile()
+    surface.style.setProperty('--tile-size',event.target.value + 'px')
+    restoreAnchor(anchor)
+  }
+  function glint(event) {
+    const lens = event.target.closest('.filters,.actions button,.clarity,.arrow')
+    if (lens) lens.style.setProperty('--glint',event.clientX - lens.getBoundingClientRect().left + 'px')
+  }
   const scrollRoot = scrollContainer || document.scrollingElement
   let tiles = new Map()
   let sections = new Map()
@@ -102,8 +120,8 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
 
   function viewport() {
     const area = scrollContainer?.getBoundingClientRect()
-    return area ? {top:area.top + $('refresh').closest('.top').offsetHeight, bottom:area.bottom} :
-      {top:0, bottom:window.innerHeight}
+    const header = $('refresh').closest('.top')
+    return {top:header.getBoundingClientRect().bottom, bottom:area?.bottom ?? window.innerHeight}
   }
 
   function topTile() {
@@ -414,6 +432,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
   function clearOriginal() {
     if (imageUrl) URL.revokeObjectURL(imageUrl)
     imageUrl = null
+    viewers.style.removeProperty('--art')
     $('original').removeAttribute('src')
     $('save').disabled = true
     $('copy').disabled = true
@@ -441,8 +460,8 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
     $('threadLink').textContent = destination?.label ?? ''
     if (!viewers.open) {
       previewAnchor = topTile()
-      $('viewerDetails').setAttribute('aria-expanded','false')
       viewers.showModal()
+      $('viewerDetails').setAttribute('aria-expanded',viewers.clientWidth >= 700)
     }
     if (row.remote) return
     try {
@@ -450,6 +469,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
       if (generation !== gallery.viewer) return
       imageUrl = URL.createObjectURL(blob)
       downloadType = blob.type
+      viewers.style.setProperty('--art','url(' + imageUrl + ')')
       $('original').src = imageUrl
       $('original').alt = row.label || row.name
       $('imageError').textContent = ''
@@ -599,6 +619,13 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
 
   function initialize() {
     if (scrollContainer) scrollRoot.addEventListener('scroll',loadPanelThumbs,{passive:true})
+    if (wide) {
+      layoutPicker()
+      wide.addEventListener('change',layoutPicker)
+    }
+    if (matchMedia('(hover: hover) and (prefers-reduced-motion: no-preference)').matches) {
+      galleryRoot.addEventListener('pointermove',glint)
+    }
     filters()
     follow(gallery.follow)
     updateStatus()
@@ -624,6 +651,8 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
     disposed = true
     gallery.version++
     gallery.viewer++
+    galleryRoot.removeEventListener('pointermove',glint)
+    wide?.removeEventListener('change',layoutPicker)
     clearInterval(interval)
     stopWatching?.()
     scrollRoot.removeEventListener('scroll',loadPanelThumbs)
