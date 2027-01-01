@@ -251,7 +251,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
       }
       tile.index = index
       const title = row.label || row.name
-      const details = kinds[row.source] + (time ? ' · ' + formatTime.format(time) : '') +
+      const details = (row.inheritedFrom ? '父会话 · ' : '') + kinds[row.source] + (time ? ' · ' + formatTime.format(time) : '') +
         (row.repeats > 1 ? ' · ' + row.repeats + ' 次' : '')
       if (title !== tile.title.textContent) tile.title.textContent = title
       if (details !== tile.details.textContent) tile.details.textContent = details
@@ -337,6 +337,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
     }
   }
 
+  let listingVersion
   async function show(thread, force = false) {
     if (disposed) return
     const version = ++gallery.version
@@ -361,6 +362,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
     }
     if (!thread) return
     try {
+      listingVersion = version
       const listing = call('list',force ? {...context(),refresh:true} : context())
       if (changedThread && !selection(thread) && !config.fixedSessions) void loadTitle(thread)
       const result = await listing
@@ -386,6 +388,7 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
         }
       }
       gallery.status = [
+        result.warning,
         result.rows.length ? '' : '这条对话的本地记录里暂无图片。',
         result.malformed ? `有 ${result.malformed} 条记录无法解析。` : '',
         result.pending ? '最后一条记录仍在写入。' : ''
@@ -396,13 +399,15 @@ function mountGallery({root:galleryRoot,request:call,options:config = {},navigat
       if (disposed || version !== gallery.version) return
       gallery.status = error.message
       updateStatus()
+    } finally {
+      if (listingVersion === version) listingVersion = undefined
     }
   }
 
   let refreshVersion = 0
   let refreshing = false
   async function refresh(full = false) {
-    if (disposed || (refreshing && !full)) return
+    if (disposed || (!full && (refreshing || listingVersion !== undefined))) return
     refreshing = true
     const version = ++refreshVersion
     const selectionVersion = gallery.selectionVersion

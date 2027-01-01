@@ -66,12 +66,14 @@ export class Album {
       const {key, source, sourceId, time, label, ref, location} = item
       const name = ref.paths ? basename(ref.paths[0]) : (label || (ref.remote ? '远程图片' : '内嵌图片'))
       return {key, asset, token, source, sourceId, time, name, label, remote: !!ref.remote,
+        ...(item.inheritedFrom ? {inheritedFrom:item.inheritedFrom} : {}),
         ...(location === undefined ? {} : {location})}
     })
     this.refs.delete(group)
     this.refs.set(group, issued)
     if (this.refs.size > 8) this.refs.delete(this.refs.keys().next().value)
     const result = {rows, malformed: state.malformed ?? 0, pending: state.pending ?? false}
+    if (state.warning) result.warning = state.warning
     if (refresh) {
       const stamps = await Promise.all([...issued].map(async ([token, {ref, preview}]) => {
         if (!ref.paths || !preview.requested) return

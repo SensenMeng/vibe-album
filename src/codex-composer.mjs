@@ -158,7 +158,7 @@ class WindowConnection {
   }
 }
 
-async function targetList(profile) {
+export async function targetList(profile) {
   try {
     const path = join(profile,'DevToolsActivePort')
     const port = Number((await readFile(path,'utf8')).split('\n')[0])
@@ -174,6 +174,10 @@ async function targetList(profile) {
         ws.pathname.startsWith('/devtools/page/')
     })
   } catch (error) {
+    if (error.name === 'TimeoutError') {
+      console.warn('Codex 窗口探测超时，将重试。')
+      return undefined
+    }
     if (error.code === 'ENOENT' || error.cause?.code === 'ECONNREFUSED') return null
     throw error
   }
@@ -208,13 +212,13 @@ async function main() {
     await run('/usr/bin/open',['-a','/Applications/ChatGPT.app','--args',
       '--remote-debugging-address=127.0.0.1','--remote-debugging-port=0'])
   }
-  if (values.launch || values.wait) {
-    for (let i = 0; i < 40 && targets === null; i++) {
+  if (values.launch || values.wait || targets === undefined) {
+    for (let i = 0; i < 40 && targets == null; i++) {
       await delay(500)
       targets = await targetList(profile)
     }
   }
-  if (targets === null) throw new Error(values.wait
+  if (targets == null) throw new Error(values.wait
     ? '等待本机 Codex 调试端口超时。'
     : '没有找到启用本机调试的 Codex。请完整退出 Codex，再用「启动 Codex 相册」打开。')
 
@@ -241,7 +245,10 @@ async function main() {
         catch (error) { await window.close(); console.error(error.message) }
       }
       await delay(2000,undefined,{signal:controller.signal})
-      targets = await targetList(profile)
+      do {
+        targets = await targetList(profile)
+        if (targets === undefined) await delay(2000,undefined,{signal:controller.signal})
+      } while (targets === undefined && !controller.signal.aborted)
     }
   } catch (error) { if (error.name !== 'AbortError') throw error }
   finally {

@@ -19,7 +19,7 @@ export function codexComposerContext(href, composerThread) {
 export function installCodexComposer({
   mountGallery,markup,css,contextFor,decodeImage,conversationNavigation,label,verify
 }) {
-  if (globalThis.vibeCodexComposer) return globalThis.vibeCodexComposer.count()
+  globalThis.vibeCodexComposer?.dispose()
   const attr = '[data-vibe-codex-album="button"]'
   const selectors = '[data-codex-composer-root], [data-codex-composer]'
   const leadingControls = '[data-composer-leading-controls]'
@@ -132,7 +132,7 @@ export function installCodexComposer({
     if (!context || context.id !== threadId) return Promise.reject(new Error('当前 Codex 对话已切换。'))
     const id = ++next
     return new Promise((resolve,reject) => {
-      const timer = setTimeout(() => { pending.delete(id); reject(new Error('读取相册超时。')) },12000)
+      const timer = setTimeout(() => { pending.delete(id); reject(new Error('相册连接超时，请点击刷新重试。')) },12000)
       pending.set(id,{resolve,reject,timer})
       globalThis.vibeCodexAlbumHost(JSON.stringify({id,action,args,url:location.href,thread:context.id}))
     })

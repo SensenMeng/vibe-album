@@ -382,3 +382,88 @@ test('第三客户端通过本地模块接入独立窗口和 MCP，使用自有�
   const mcpList = await rpc('tools/call',{name:'album_list',arguments:{id:thirdId}})
   assert.deepEqual(mcpList.structuredContent.rows,album.rows)
 })
+
+test('Codex 多级分支按分支时间读取归档父会话，保留当前分支与不同消息的重复引用', async t => {
+  const paths = await fixture(t)
+  const third = join(paths.codexRoot,'sessions','rollout-test-' + nextTurn + '.jsonl')
+  const meta = (parent,time) => ({type:'session_meta',timestamp:time,payload:{forked_from_id:parent,cwd:paths.base}})
+  const ref = (key,time) => ({...item({type:'AgentMessage',id:key,content:[{text:'![图](<plot (draft) with spaces.png>)'}]}),timestamp:time})
+  const middle = '2026-12-25T01:00:00Z'
+  const last = '2026-12-25T02:00:00Z'
+  await writeFile(paths.first,lines([{type:'session_meta',payload:{cwd:paths.base}},ref('first',timestamp),ref('late',last)]))
+  await writeFile(paths.second,lines([meta(id,middle),ref('second',middle)]))
+  await writeFile(third,lines([meta(id2,last),ref('third',last)]))
+  const album = new Album(createRegistry(paths))
+  const load = () => album.list('codex',nextTurn)
+  const {rows} = await load()
+  assert.deepEqual(rows.map(r=>r.sourceId),['first','second','third'])
+  assert.deepEqual(rows.map(r=>r.inheritedFrom),[id,id2,undefined])
+  assert.equal(new Set(rows.map(r=>r.token)).size,3)
+  assert.equal((await album.media({provider:'codex',id:nextTurn,token:rows[0].token})).bytes.toString('base64'),png)
+  await appendFile(paths.second,lines([ref('future','2026-12-26T01:00:00Z')]))
+  assert.deepEqual((await load()).rows,rows)
+  await appendFile(third,lines([ref('fourth',last)]))
+  assert.equal((await load()).rows.length,4)
+  assert.equal((await album.list('codex',id)).rows.length,2)
+})
+
+test('父记录缺失、循环或已有同一事件时仍显示当前分支', async t => {
+  const paths = await fixture(t)
+  const meta = parent => ({type:'session_meta',timestamp,payload:{forked_from_id:parent}})
+  const upload = item({type:'UserMessage',id:'shared',content:[{type:'image',url:inline}]})
+  await writeFile(paths.first,lines([meta(id2),upload]))
+  await writeFile(paths.second,lines([meta(id),upload]))
+  const album = new Album(createRegistry(paths))
+  const cycle = await album.list('codex',id)
+  assert.equal(cycle.rows.length,1)
+  assert.match(cycle.warning,/分支记录异常/)
+  await rename(paths.second,paths.second+'.bak')
+  const missing = await album.list('codex',id)
+  assert.equal(missing.rows.length,1)
+  assert.match(missing.warning,/父会话/)
+})
+
+test('窗口探测超时可重试，保留现有连接', async t => {
+  const {targetList} = await import('../src/codex-composer.mjs')
+  const paths = await fixture(t)
+  await writeFile(join(paths.base,'DevToolsActivePort'),'12345\n')
+  const mock = t.mock.method(globalThis,'fetch',async () => ({ok:true,json:async()=>[]}))
+  mock.mock.mockImplementationOnce(async () => { throw new DOMException('timeout','TimeoutError') })
+  assert.equal(await targetList(paths.base),undefined)
+  assert.deepEqual(await targetList(paths.base),[])
+})
+
+test('首次读取超过自动刷新周期时不丢弃结果，手动重试可恢复', async () => {
+  const {readFile} = await import('node:fs/promises')
+  const source = await readFile(new URL('../src/gallery.js',import.meta.url),'utf8')
+  const node = () => ({
+    addEventListener(){},removeEventListener(){},removeAttribute(){},setAttribute(){},replaceChildren(){},
+    append(){},closest(){return this},getBoundingClientRect(){return {top:0,bottom:1}},style:{removeProperty(){}}
+  })
+  const elements = new Map()
+  const root = {...node(),getElementById(key){
+    if (!elements.has(key)) elements.set(key,node())
+    return elements.get(key)
+  }}
+  let tick
+  const mount = runInNewContext(source+';mountGallery',{
+    document:{body:node(),createElement:node},Option:class {},IntersectionObserver:class {disconnect(){}},
+    matchMedia:()=>({matches:false}),setInterval(fn){tick=fn},clearInterval(){}
+  })
+  const pending = []
+  const dispose = mount({root,scrollContainer:node(),options:{id,provider:'codex',fixedSessions:true},
+    request:async action => action==='sessions' ? {rows:[],issues:[]} : new Promise((resolve,reject)=>pending.push({resolve,reject}))})
+  const settle = () => new Promise(resolve=>setImmediate(resolve))
+  await settle()
+  tick()
+  await settle()
+  assert.equal(pending.length,1)
+  pending[0].reject(new Error('相册连接超时'))
+  await settle()
+  assert.match(elements.get('status').textContent,/超时/)
+  elements.get('refresh').onclick()
+  pending[1].resolve({rows:[]})
+  await settle()
+  assert.match(elements.get('status').textContent,/暂无图片/)
+  dispose()
+})

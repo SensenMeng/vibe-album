@@ -62,15 +62,53 @@ export function codexAdapter(jsonl, root = process.env.CODEX_HOME || join(homedi
           return info && {id, title:names.get(id), updated:info.mtime.toISOString()}
         }))).filter(Boolean)
       },
-      read(id) {
-        const images = join(root, 'generated_images', id)
-        return jsonl.read('codex:' + id, async cachedFile => {
-          if (cachedFile) return cachedFile
-          return (await codexFiles(root)).get(id)
-        }, {
-          parse:(entry,state) => readCodex(entry,state,images),
-          copy:previous => ({...previous, views:[...(previous.views ?? [])]})
-        })
+      async read(id) {
+        let files
+        function readOne(thread) {
+          const images = join(root,'generated_images',thread)
+          return jsonl.read('codex:' + thread, async cachedFile => {
+            if (cachedFile) return cachedFile
+            files ??= await codexFiles(root)
+            return files.get(thread)
+          }, {
+            parse:(entry,state) => readCodex(entry,state,images),
+            copy:previous => ({...previous, views:[...(previous.views ?? [])]})
+          })
+        }
+
+        const child = await readOne(id)
+        if (!child.parent) return child
+        // Keep the incremental cache local to each file. ImageView offsets depend on it.
+        const visited = new Set([id])
+        const seen = new Set(child.images.map(image => JSON.stringify([image.key,image.time])))
+        const groups = [child.images]
+        let state = child
+        let cutoff = Infinity
+        let warning
+        while (state.parent) {
+          const parent = state.parent
+          cutoff = Math.min(cutoff,state.forkTime)
+          if (visited.has(parent) || !Number.isFinite(cutoff)) {
+            warning = '分支记录异常，已停止向上读取。'
+            break
+          }
+          visited.add(parent)
+          try {
+            state = await readOne(parent)
+          } catch (error) {
+            warning = '无法读取父会话。' + error.message
+            break
+          }
+          const inherited = []
+          for (const image of state.images) {
+            const event = JSON.stringify([image.key,image.time])
+            if (!(Date.parse(image.time) <= cutoff) || seen.has(event)) continue
+            seen.add(event)
+            inherited.push({...image,key:parent + ':' + image.key,inheritedFrom:parent,location:undefined})
+          }
+          groups.push(inherited)
+        }
+        return {...child,images:groups.reverse().flat(),warning}
       }
     }
   }
@@ -85,6 +123,10 @@ function mapped(value, bases) {
 
 function readCodex(d, state, imagesDir) {
   const payload = d.payload ?? {}
+  if (d.type === 'session_meta' && state.row === 1) {
+    state.parent = normalizeId(payload.forked_from_id)
+    state.forkTime = Date.parse(payload.timestamp ?? d.timestamp)
+  }
   if (d.type === 'session_meta' || d.type === 'turn_context') {
     if (typeof payload.cwd === 'string' && payload.cwd.startsWith('/')) state.cwd = payload.cwd
   }
